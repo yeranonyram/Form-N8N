@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Recruit — Postula a tu próxima oportunidad</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  /* ==========================================================
+     TOKENS DE DISEÑO
+     ========================================================== */
+  :root{
+    --bg:#0A0B0D;
+    --bg-elevated:#111318;
+    --surface:#15171D;
+    --surface-hover:#1B1E25;
+    --border:#262933;
+    --border-strong:#363A45;
+    --text-primary:#F3F4F6;
+    --text-secondary:#9AA1AC;
+    --text-tertiary:#666C78;
+    --accent:#635BFF;
+    --accent-hover:#7A73FF;
+    --accent-soft:rgba(99,91,255,.14);
+    --success:#22C55E;
+    --success-soft:rgba(34,197,94,.14);
+    --error:#F0453A;
+    --error-soft:rgba(240,69,58,.14);
+    --warning:#F5A524;
+    --warning-soft:rgba(245,165,36,.14);
+    --radius-sm:8px;
+    --radius-md:14px;
+    --radius-lg:20px;
+    --font-display:'Space Grotesk', sans-serif;
+    --font-body:'Inter', sans-serif;
+    --font-mono:'JetBrains Mono', monospace;
+    --shadow-card: 0 1px 2px rgba(0,0,0,.4), 0 24px 48px -16px rgba(0,0,0,.55);
+  }
+
+  *,*::before,*::after{ box-sizing:border-box; }
+  html,body{ height:100%; }
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text-primary);
+    font-family:var(--font-body);
+    -webkit-font-smoothing:antialiased;
+    line-height:1.5;
+  }
+  h1,h2,h3{ font-family:var(--font-display); margin:0; letter-spacing:-.02em; }
+  p{ margin:0; }
+  button{ font-family:inherit; }
+  a{ color:inherit; }
+
+  :focus-visible{
+    outline:2px solid var(--accent);
+    outline-offset:2px;
+    border-radius:4px;
+  }
+
+  /* ==========================================================
+     LAYOUT
+     ========================================================== */
+  .page{
+    min-height:100vh;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  }
+
+  /* -------- Panel de marca (izquierda) -------- */
+  .brand-panel{
+    position:relative;
+    overflow:hidden;
+    padding:56px 64px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    background:
+      radial-gradient(circle at 20% 20%, var(--accent-soft), transparent 45%),
+      radial-gradient(circle at 80% 75%, rgba(99,91,255,.08), transparent 40%),
+      var(--bg-elevated);
+    border-right:1px solid var(--border);
+  }
+  .brand-panel::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size:64px 64px;
+    opacity:.25;
+    mask-image:radial-gradient(circle at 30% 30%, black, transparent 70%);
+  }
+  .brand-orb{
+    position:absolute;
+    width:420px; height:420px;
+    top:-120px; right:-140px;
+    background:radial-gradient(circle, rgba(99,91,255,.35), transparent 70%);
+    border-radius:50%;
+    filter:blur(10px);
+    animation:float 12s ease-in-out infinite;
+  }
+  @keyframes float{
+    0%,100%{ transform:translate(0,0); }
+    50%{ transform:translate(-24px, 32px); }
+  }
+
+  .brand-top, .brand-mid, .brand-bottom{ position:relative; z-index:1; }
+
+  .brand-logo{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:18px;
+  }
+  .brand-logo-mark{
+    width:28px; height:28px;
+    border-radius:8px;
+    background:linear-gradient(135deg, var(--accent), #A78BFA);
+    display:flex; align-items:center; justify-content:center;
+    font-size:14px;
+    box-shadow:0 4px 16px rgba(99,91,255,.4);
+  }
+
+  .brand-headline{
+    font-size:clamp(32px, 3.4vw, 46px);
+    line-height:1.12;
+    font-weight:700;
+    max-width:480px;
+    margin-top:32px;
+  }
+  .brand-headline .accent{ color:var(--accent-hover); }
+  .brand-sub{
+    margin-top:18px;
+    max-width:420px;
+    color:var(--text-secondary);
+    font-size:16px;
+  }
+
+  .feature-list{ margin-top:40px; display:flex; flex-direction:column; gap:20px; }
+  .feature-item{ display:flex; gap:14px; align-items:flex-start; }
+  .feature-icon{
+    flex:0 0 auto;
+    width:34px; height:34px;
+    border-radius:10px;
+    background:var(--surface);
+    border:1px solid var(--border);
+    display:flex; align-items:center; justify-content:center;
+    color:var(--accent-hover);
+  }
+  .feature-title{ font-weight:600; font-size:14px; }
+  .feature-desc{ color:var(--text-tertiary); font-size:13px; margin-top:2px; }
+
+  .brand-footer{
+    color:var(--text-tertiary);
+    font-size:12px;
+  }
+
+  /* -------- Panel de formulario (derecha) -------- */
+  .form-panel{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:48px 32px;
+  }
+
+  .card{
+    width:100%;
+    max-width:480px;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius-lg);
+    box-shadow:var(--shadow-card);
+    padding:40px;
+    animation:fadeInUp .6s ease both;
+  }
+  @keyframes fadeInUp{
+    from{ opacity:0; transform:translateY(14px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+
+  .card-eyebrow{
+    display:inline-block;
+    font-size:12px;
+    font-weight:600;
+    color:var(--accent-hover);
+    background:var(--accent-soft);
+    padding:4px 10px;
+    border-radius:100px;
+    margin-bottom:14px;
+  }
+  .card-title{ font-size:22px; font-weight:700; }
+  .card-subtitle{ margin-top:6px; color:var(--text-secondary); font-size:14px; }
+
+  /* -------- Formulario -------- */
+  .form{ margin-top:28px; display:flex; flex-direction:column; gap:18px; }
+  .field-row{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .field{ display:flex; flex-direction:column; gap:6px; }
+  .label{ font-size:13px; font-weight:500; color:var(--text-secondary); }
+  .required-mark{ color:var(--error); }
+
+  .input, .select, .textarea{
+    background:var(--bg-elevated);
+    border:1px solid var(--border-strong);
+    color:var(--text-primary);
+    border-radius:var(--radius-sm);
+    padding:11px 12px;
+    font-size:14px;
+    font-family:inherit;
+    transition:border-color .15s ease, box-shadow .15s ease, background .15s ease;
+    width:100%;
+  }
+  .input::placeholder, .textarea::placeholder{ color:var(--text-tertiary); }
+  .input:hover, .select:hover, .textarea:hover{ border-color:#454A56; }
+  .input:focus, .select:focus, .textarea:focus{
+    outline:none;
+    border-color:var(--accent);
+    box-shadow:0 0 0 3px var(--accent-soft);
+    background:var(--surface-hover);
+  }
+  .textarea{ resize:vertical; min-height:84px; }
+
+  .select{ appearance:none; -webkit-appearance:none;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path d='M1 1l4 4 4-4' stroke='%239AA1AC' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+    background-repeat:no-repeat;
+    background-position:right 12px center;
+    padding-right:32px;
+  }
+
+  .field.has-error .input,
+  .field.has-error .select,
+  .field.has-error .textarea{
+    border-color:var(--error);
+    box-shadow:0 0 0 3px var(--error-soft);
+  }
+  .error-text{
+    font-size:12px;
+    color:var(--error);
+    min-height:14px;
+    display:none;
+  }
+  .field.has-error .error-text{ display:block; }
+
+  /* -------- Botón -------- */
+  .btn{
+    border:none;
+    cursor:pointer;
+    border-radius:var(--radius-sm);
+    font-weight:600;
+    font-size:14px;
+    padding:13px 20px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    transition:transform .12s ease, box-shadow .15s ease, background .15s ease, opacity .15s ease;
+  }
+  .btn-primary{
+    width:100%;
+    margin-top:6px;
+    background:var(--accent);
+    color:#fff;
+    box-shadow:0 8px 24px -8px rgba(99,91,255,.55);
+  }
+  .btn-primary:hover:not(:disabled){ background:var(--accent-hover); transform:translateY(-1px); }
+  .btn-primary:active:not(:disabled){ transform:translateY(0); }
+  .btn-primary:disabled{ opacity:.7; cursor:not-allowed; }
+
+  .btn-secondary{
+    width:100%;
+    background:transparent;
+    color:var(--text-primary);
+    border:1px solid var(--border-strong);
+  }
+  .btn-secondary:hover{ background:var(--surface-hover); border-color:#454A56; }
+
+  .btn-spinner{
+    width:16px; height:16px;
+    border-radius:50%;
+    border:2px solid rgba(255,255,255,.35);
+    border-top-color:#fff;
+    animation:spin .7s linear infinite;
+    display:none;
+  }
+  .btn-primary.is-loading .btn-spinner{ display:inline-block; }
+  .btn-primary.is-loading .btn-label{ opacity:.85; }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  .form-footnote{
+    text-align:center;
+    font-size:12px;
+    color:var(--text-tertiary);
+    margin-top:4px;
+  }
+
+  /* ==========================================================
+     TICKET DE POSTULACIÓN (estado de éxito / rechazo)
+     ========================================================== */
+  .ticket{ display:none; animation:ticketReveal .5s cubic-bezier(.2,.9,.25,1) both; }
+  .ticket.is-visible{ display:block; }
+  @keyframes ticketReveal{
+    from{ opacity:0; transform:scale(.94) translateY(8px); }
+    to{ opacity:1; transform:scale(1) translateY(0); }
+  }
+
+  .ticket-status-row{ display:flex; align-items:center; justify-content:space-between; }
+  .ticket-brand{ font-family:var(--font-display); font-weight:700; font-size:15px; color:var(--text-secondary); }
+  .status-pill{
+    font-size:12px;
+    font-weight:600;
+    padding:5px 12px;
+    border-radius:100px;
+  }
+  .status-pill.success{ color:var(--success); background:var(--success-soft); }
+  .status-pill.rejected{ color:var(--warning); background:var(--warning-soft); }
+
+  .ticket-code-wrap{
+    margin-top:24px;
+    text-align:center;
+    padding:26px 10px;
+    border-radius:var(--radius-md);
+    background:var(--bg-elevated);
+    border:1px dashed var(--border-strong);
+  }
+  .ticket-code-label{ font-size:11px; text-transform:uppercase; letter-spacing:.14em; color:var(--text-tertiary); }
+  .ticket-code{
+    margin-top:8px;
+    font-family:var(--font-mono);
+    font-size:26px;
+    font-weight:600;
+    letter-spacing:.03em;
+    color:var(--text-primary);
+  }
+
+  .ticket-divider{
+    position:relative;
+    height:1px;
+    background:repeating-linear-gradient(90deg, var(--border-strong) 0 8px, transparent 8px 16px);
+    margin:22px -40px;
+  }
+  .ticket-divider::before, .ticket-divider::after{
+    content:"";
+    position:absolute;
+    top:50%; transform:translateY(-50%);
+    width:22px; height:22px;
+    border-radius:50%;
+    background:var(--bg);
+    border:1px solid var(--border);
+  }
+  .ticket-divider::before{ left:-11px; }
+  .ticket-divider::after{ right:-11px; }
+
+  .ticket-body{ display:flex; flex-direction:column; gap:10px; }
+  .ticket-row{ display:flex; justify-content:space-between; font-size:13px; gap:12px; }
+  .ticket-row .k{ color:var(--text-tertiary); }
+  .ticket-row .v{ font-weight:500; text-align:right; }
+
+  .ticket-message{
+    margin-top:18px;
+    font-size:13px;
+    color:var(--text-secondary);
+    background:var(--bg-elevated);
+    border:1px solid var(--border);
+    border-radius:var(--radius-sm);
+    padding:12px 14px;
+  }
+
+  /* ==========================================================
+     TOASTS
+     ========================================================== */
+  .toast-container{
+    position:fixed;
+    bottom:24px;
+    right:24px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    z-index:100;
+    width:min(340px, calc(100vw - 32px));
+  }
+  .toast{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    padding:14px 14px;
+    border-radius:var(--radius-sm);
+    background:var(--surface);
+    border:1px solid var(--border-strong);
+    box-shadow:0 12px 32px -8px rgba(0,0,0,.5);
+    animation:slideIn .25s ease both;
+  }
+  @keyframes slideIn{
+    from{ opacity:0; transform:translateX(16px); }
+    to{ opacity:1; transform:translateX(0); }
+  }
+  .toast.is-leaving{ animation:slideOut .2s ease both; }
+  @keyframes slideOut{ to{ opacity:0; transform:translateX(16px); } }
+
+  .toast-icon{ flex:0 0 auto; width:20px; height:20px; margin-top:1px; }
+  .toast.success .toast-icon{ color:var(--success); }
+  .toast.error .toast-icon{ color:var(--error); }
+  .toast-message{ font-size:13px; flex:1; }
+  .toast-close{
+    background:none; border:none; color:var(--text-tertiary); cursor:pointer;
+    font-size:14px; line-height:1; padding:2px;
+  }
+  .toast-close:hover{ color:var(--text-primary); }
+
+  /* ==========================================================
+     RESPONSIVE
+     ========================================================== */
+  @media (max-width: 980px){
+    .page{ grid-template-columns:1fr; }
+    .brand-panel{
+      border-right:none;
+      border-bottom:1px solid var(--border);
+      padding:40px 28px;
+    }
+    .feature-list{ display:none; }
+    .brand-headline{ font-size:28px; }
+  }
+  @media (max-width: 560px){
+    .form-panel{ padding:28px 16px; }
+    .card{ padding:26px 20px; }
+    .field-row{ grid-template-columns:1fr; }
+    .ticket-divider{ margin:22px -20px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; }
+    .brand-orb{ animation:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- ============ PANEL DE MARCA ============ -->
+  <aside class="brand-panel">
+    <div class="brand-orb" aria-hidden="true"></div>
+
+    <div class="brand-top">
+      <div class="brand-logo">
+        <span class="brand-logo-mark">⚡</span>
+        Smart Recruit
+      </div>
+
+      <h1 class="brand-headline">
+        Tu próxima postulación toma <span class="accent">90 segundos</span>.
+      </h1>
+      <p class="brand-sub">
+        Completa el formulario y nuestro sistema evalúa tu perfil al instante:
+        sin bandejas de entrada olvidadas, sin semanas de espera.
+      </p>
+    </div>
+
+    <div class="brand-mid feature-list">
+      <div class="feature-item">
+        <div class="feature-icon">✓</div>
+        <div>
+          <div class="feature-title">Respuesta inmediata</div>
+          <div class="feature-desc">Recibes un correo de confirmación apenas se procesa tu postulación.</div>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">⟳</div>
+        <div>
+          <div class="feature-title">Evaluación automática</div>
+          <div class="feature-desc">Tu experiencia y país se cruzan con datos reales para acelerar la revisión.</div>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">#</div>
+        <div>
+          <div class="feature-title">Código de seguimiento</div>
+          <div class="feature-desc">Cada postulación recibe un código único para que puedas referenciarla.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="brand-bottom brand-footer">
+      © 2026 Smart Recruit. Todos los derechos reservados.
+    </div>
+  </aside>
+
+  <!-- ============ PANEL DE FORMULARIO ============ -->
+  <main class="form-panel">
+    <div class="card" id="card">
+
+      <!-- ---------- VISTA: FORMULARIO ---------- -->
+      <div id="formView">
+        <span class="card-eyebrow">Vacante abierta</span>
+        <h2 class="card-title">Postula a Smart Recruit</h2>
+        <p class="card-subtitle">Completa tus datos. Te contactaremos por correo con el resultado.</p>
+
+        <form class="form" id="applicationForm" novalidate>
+
+          <div class="field" id="field-nombreCompleto">
+            <label class="label" for="nombreCompleto">Nombre completo <span class="required-mark">*</span></label>
+            <input class="input" type="text" id="nombreCompleto" name="nombreCompleto" placeholder="Ej: María Fernández" autocomplete="name">
+            <span class="error-text"></span>
+          </div>
+
+          <div class="field" id="field-correo">
+            <label class="label" for="correo">Correo electrónico <span class="required-mark">*</span></label>
+            <input class="input" type="email" id="correo" name="correo" placeholder="maria@correo.com" autocomplete="email">
+            <span class="error-text"></span>
+          </div>
+
+          <div class="field-row">
+            <div class="field" id="field-edad">
+              <label class="label" for="edad">Edad <span class="required-mark">*</span></label>
+              <input class="input" type="number" id="edad" name="edad" placeholder="28" min="18" max="70">
+              <span class="error-text"></span>
+            </div>
+            <div class="field" id="field-experiencia">
+              <label class="label" for="experiencia">Años de experiencia <span class="required-mark">*</span></label>
+              <input class="input" type="number" id="experiencia" name="experiencia" placeholder="3" min="0" max="50">
+              <span class="error-text"></span>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field" id="field-pais">
+              <label class="label" for="pais">País <span class="required-mark">*</span></label>
+              <input class="input" type="text" id="pais" name="pais" placeholder="Ej: Perú" autocomplete="country-name">
+              <span class="error-text"></span>
+            </div>
+            <div class="field" id="field-ciudad">
+              <label class="label" for="ciudad">Ciudad <span class="required-mark">*</span></label>
+              <input class="input" type="text" id="ciudad" name="ciudad" placeholder="Ej: Lima" autocomplete="address-level2">
+              <span class="error-text"></span>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field" id="field-lenguajeFavorito">
+              <label class="label" for="lenguajeFavorito">Lenguaje favorito <span class="required-mark">*</span></label>
+              <select class="select" id="lenguajeFavorito" name="lenguajeFavorito">
+                <option value="" disabled selected>Selecciona una opción</option>
+                <option value="Python">Python</option>
+                <option value="JavaScript">JavaScript</option>
+                <option value="Java">Java</option>
+                <option value="SQL">SQL</option>
+                <option value="C#">C#</option>
+              </select>
+              <span class="error-text"></span>
+            </div>
+            <div class="field" id="field-nivelIngles">
+              <label class="label" for="nivelIngles">Nivel de inglés <span class="required-mark">*</span></label>
+              <select class="select" id="nivelIngles" name="nivelIngles">
+                <option value="" disabled selected>Selecciona una opción</option>
+                <option value="Básico">Básico</option>
+                <option value="Intermedio">Intermedio</option>
+                <option value="Avanzado">Avanzado</option>
+              </select>
+              <span class="error-text"></span>
+            </div>
+          </div>
+
+          <div class="field" id="field-mensaje">
+            <label class="label" for="mensaje">Mensaje <span style="color:var(--text-tertiary); font-weight:400;">(opcional)</span></label>
+            <textarea class="textarea" id="mensaje" name="mensaje" placeholder="Cuéntanos algo más sobre ti..."></textarea>
+            <span class="error-text"></span>
+          </div>
+
+          <button class="btn btn-primary" type="submit" id="submitBtn">
+            <span class="btn-spinner" aria-hidden="true"></span>
+            <span class="btn-label">Enviar postulación</span>
+          </button>
+          <p class="form-footnote">Tus datos se envían de forma segura y solo se usan para este proceso.</p>
+        </form>
+      </div>
+
+      <!-- ---------- VISTA: TICKET DE RESULTADO ---------- -->
+      <div id="ticketView" class="ticket">
+        <div class="ticket-status-row">
+          <span class="ticket-brand">SMART RECRUIT</span>
+          <span class="status-pill" id="ticketStatusPill">Preseleccionado</span>
+        </div>
+
+        <div class="ticket-code-wrap">
+          <div class="ticket-code-label">Código de postulación</div>
+          <div class="ticket-code" id="ticketCode">APP-00000000-0000</div>
+        </div>
+
+        <div class="ticket-divider" aria-hidden="true"></div>
+
+        <div class="ticket-body">
+          <div class="ticket-row"><span class="k">Candidato</span><span class="v" id="ticketNombre">—</span></div>
+          <div class="ticket-row"><span class="k">Correo</span><span class="v" id="ticketCorreo">—</span></div>
+        </div>
+
+        <div class="ticket-message" id="ticketMensaje">
+          Tu postulación fue registrada correctamente.
+        </div>
+
+        <button class="btn btn-secondary" id="resetBtn" type="button" style="margin-top:22px;">
+          Enviar otra postulación
+        </button>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- Región de notificaciones -->
+<div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============================================================
+     CONFIGURACIÓN
+     Reemplaza esta URL por la URL de producción de tu Webhook
+     de n8n (Workflow > Nodo Webhook > "Production URL").
+     ============================================================ */
+  const WEBHOOK_URL = "TU_WEBHOOK";
+
+  /* ============================================================
+     REFERENCIAS AL DOM
+     ============================================================ */
+  const form         = document.getElementById("applicationForm");
+  const submitBtn    = document.getElementById("submitBtn");
+  const formView     = document.getElementById("formView");
+  const ticketView   = document.getElementById("ticketView");
+  const resetBtn     = document.getElementById("resetBtn");
+  const toastContainer = document.getElementById("toastContainer");
+
+  const fields = {
+    nombreCompleto:   document.getElementById("nombreCompleto"),
+    correo:           document.getElementById("correo"),
+    edad:             document.getElementById("edad"),
+    experiencia:      document.getElementById("experiencia"),
+    pais:             document.getElementById("pais"),
+    ciudad:           document.getElementById("ciudad"),
+    lenguajeFavorito: document.getElementById("lenguajeFavorito"),
+    nivelIngles:      document.getElementById("nivelIngles"),
+    mensaje:          document.getElementById("mensaje")
+  };
+
+  /* ============================================================
+     VALIDACIONES
+     Cada validador devuelve un mensaje de error (string) o
+     null si el campo es válido.
+     ============================================================ */
+  const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const NAME_REGEX  = /^[A-Za-zÀ-ÖØ-öø-ÿ\s]{3,60}$/;
+
+  const validators = {
+    nombreCompleto(value){
+      if(!value.trim()) return "Ingresa tu nombre completo.";
+      if(!NAME_REGEX.test(value.trim())) return "Usa solo letras y espacios (mínimo 3 caracteres).";
+      return null;
+    },
+    correo(value){
+      if(!value.trim()) return "Ingresa tu correo electrónico.";
+      if(!EMAIL_REGEX.test(value.trim())) return "Ingresa un correo válido.";
+      return null;
+    },
+    edad(value){
+      const n = Number(value);
+      if(!value) return "Ingresa tu edad.";
+      if(!Number.isInteger(n) || n < 18 || n > 70) return "La edad debe estar entre 18 y 70 años.";
+      return null;
+    },
+    experiencia(value){
+      const n = Number(value);
+      if(value === "") return "Ingresa tus años de experiencia.";
+      if(!Number.isInteger(n) || n < 0 || n > 50) return "Ingresa un número válido (0 a 50).";
+      return null;
+    },
+    pais(value){
+      if(!value.trim() || value.trim().length < 2) return "Ingresa tu país.";
+      return null;
+    },
+    ciudad(value){
+      if(!value.trim() || value.trim().length < 2) return "Ingresa tu ciudad.";
+      return null;
+    },
+    lenguajeFavorito(value){
+      if(!value) return "Selecciona un lenguaje.";
+      return null;
+    },
+    nivelIngles(value){
+      if(!value) return "Selecciona tu nivel de inglés.";
+      return null;
+    },
+    mensaje(){
+      return null; // Campo opcional
+    }
+  };
+
+  function setFieldError(key, message){
+    const wrapper = document.getElementById("field-" + key);
+    const errorEl = wrapper.querySelector(".error-text");
+    if(message){
+      wrapper.classList.add("has-error");
+      errorEl.textContent = message;
+    } else {
+      wrapper.classList.remove("has-error");
+      errorEl.textContent = "";
+    }
+  }
+
+  function validateField(key){
+    const value = fields[key].value;
+    const message = validators[key](value);
+    setFieldError(key, message);
+    return message === null;
+  }
+
+  function validateAll(){
+    let isValid = true;
+    let firstInvalid = null;
+    Object.keys(fields).forEach(function(key){
+      const ok = validateField(key);
+      if(!ok && !firstInvalid){ firstInvalid = fields[key]; }
+      if(!ok){ isValid = false; }
+    });
+    if(firstInvalid){ firstInvalid.focus(); }
+    return isValid;
+  }
+
+  // Validación en vivo: limpia el error apenas el usuario corrige el campo
+  Object.keys(fields).forEach(function(key){
+    fields[key].addEventListener("blur", function(){ validateField(key); });
+    fields[key].addEventListener("input", function(){
+      const wrapper = document.getElementById("field-" + key);
+      if(wrapper.classList.contains("has-error")){ validateField(key); }
+    });
+  });
+
+  /* ============================================================
+     TOASTS
+     ============================================================ */
+  const ICONS = {
+    success: '<svg viewBox="0 0 20 20" fill="none" width="20" height="20"><path d="M5 10.5l3 3 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    error:   '<svg viewBox="0 0 20 20" fill="none" width="20" height="20"><path d="M10 6v5M10 14h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.6"/></svg>'
+  };
+
+  function showToast(type, message){
+    const toast = document.createElement("div");
+    toast.className = "toast " + type;
+    toast.innerHTML =
+      '<span class="toast-icon">' + ICONS[type] + '</span>' +
+      '<span class="toast-message"></span>' +
+      '<button class="toast-close" aria-label="Cerrar notificación">✕</button>';
+    toast.querySelector(".toast-message").textContent = message;
+
+    toastContainer.appendChild(toast);
+
+    const dismiss = function(){
+      toast.classList.add("is-leaving");
+      setTimeout(function(){ toast.remove(); }, 200);
+    };
+    toast.querySelector(".toast-close").addEventListener("click", dismiss);
+    setTimeout(dismiss, 5000);
+  }
+
+  /* ============================================================
+     ESTADO DE CARGA DEL BOTÓN
+     ============================================================ */
+  function setLoading(isLoading){
+    submitBtn.disabled = isLoading;
+    submitBtn.classList.toggle("is-loading", isLoading);
+    submitBtn.querySelector(".btn-label").textContent =
+      isLoading ? "Enviando..." : "Enviar postulación";
+  }
+
+  /* ============================================================
+     TICKET DE RESULTADO
+     ============================================================ */
+  function showTicket(responseData, payload){
+    const status = (responseData && responseData.status) || "success";
+    const codigo = (responseData && responseData.codigo) || "APP-00000000-0000";
+    const mensaje = (responseData && responseData.mensaje) ||
+      "Tu postulación fue registrada correctamente.";
+
+    const pill = document.getElementById("ticketStatusPill");
+    if(status === "rejected"){
+      pill.textContent = "En revisión";
+      pill.className = "status-pill rejected";
+    } else {
+      pill.textContent = "Preseleccionado";
+      pill.className = "status-pill success";
+    }
+
+    document.getElementById("ticketCode").textContent = codigo;
+    document.getElementById("ticketNombre").textContent = payload.nombreCompleto;
+    document.getElementById("ticketCorreo").textContent = payload.correo;
+    document.getElementById("ticketMensaje").textContent = mensaje;
+
+    formView.style.display = "none";
+    ticketView.classList.add("is-visible");
+  }
+
+  function resetToForm(){
+    ticketView.classList.remove("is-visible");
+    formView.style.display = "block";
+    form.reset();
+    Object.keys(fields).forEach(function(key){ setFieldError(key, null); });
+  }
+  resetBtn.addEventListener("click", resetToForm);
+
+  /* ============================================================
+     ENVÍO AL WEBHOOK DE N8N
+     ------------------------------------------------------------
+     Reglas clave para hablar con un Webhook de n8n Cloud:
+
+     1. Content-Type: application/json es OBLIGATORIO y explícito.
+        Sin este header, el body llega a n8n como texto plano y el
+        nodo Webhook NO parsea $json.body como objeto: todo el
+        workflow falla más adelante (esto fue exactamente lo que
+        pasó al quitar el header durante las pruebas).
+     2. Ese mismo header es también la razón por la que el navegador
+        dispara un preflight OPTIONS: es el comportamiento normal y
+        esperado del estándar CORS para peticiones con Content-Type
+        distinto de application/x-www-form-urlencoded, multipart/
+        form-data o text/plain. No hay forma de evitarlo (ni hace
+        falta) si vas a enviar JSON real.
+     3. credentials:"omit" evita que el navegador intente mandar
+        cookies de sesión a un origen distinto (n8n Cloud), lo cual
+        simplifica la respuesta CORS que debe emitir n8n.
+     4. Usamos AbortController para no dejar la petición colgada
+        para siempre si el Webhook está en modo "Using Respond to
+        Webhook Node" pero ese nodo nunca se ejecuta.
+     5. Leemos la respuesta como texto antes de intentar JSON.parse:
+        si n8n responde 500, el cuerpo puede no ser JSON válido y
+        response.json() lanzaría un segundo error que ocultaría el
+        mensaje real del servidor.
+     ============================================================ */
+  async function sendApplication(payload){
+    const controller = new AbortController();
+    const timeoutId = setTimeout(function(){ controller.abort(); }, 15000);
+
+    let response;
+    try{
+      response = await fetch(WEBHOOK_URL, {
+        method: "POST",
+        mode: "cors",
+        credentials: "omit",
+        cache: "no-store",
+        redirect: "follow",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        body: JSON.stringify(payload),
+        signal: controller.signal
+      });
+    } catch(networkError){
+      clearTimeout(timeoutId);
+      if(networkError.name === "AbortError"){
+        throw new Error("El workflow tardó demasiado en responder (timeout de 15s). Revisa la pestaña Executions en n8n.");
+      }
+      // Un TypeError "Failed to fetch" aquí sí sería CORS real, DNS caído
+      // o falta de conexión: la petición nunca llegó a completarse.
+      throw new Error("No se pudo contactar al Webhook. Verifica la URL y tu conexión.");
+    }
+    clearTimeout(timeoutId);
+
+    const rawBody = await response.text();
+    let data = null;
+    try{ data = rawBody ? JSON.parse(rawBody) : null; } catch(parseError){ data = null; }
+
+    if(!response.ok){
+      const serverMessage = (data && (data.mensaje || data.message)) || rawBody || response.statusText;
+      throw new Error("n8n respondió con error " + response.status + ": " + serverMessage);
+    }
+
+    return data;
+  }
+
+  form.addEventListener("submit", async function(event){
+    event.preventDefault();
+
+    if(!validateAll()){
+      showToast("error", "Revisa los campos marcados antes de continuar.");
+      return;
+    }
+
+    const payload = {
+      nombreCompleto:   fields.nombreCompleto.value.trim(),
+      correo:           fields.correo.value.trim(),
+      edad:             Number(fields.edad.value),
+      pais:             fields.pais.value.trim(),
+      ciudad:           fields.ciudad.value.trim(),
+      experiencia:      Number(fields.experiencia.value),
+      lenguajeFavorito: fields.lenguajeFavorito.value,
+      nivelIngles:      fields.nivelIngles.value,
+      mensaje:          fields.mensaje.value.trim()
+    };
+
+    setLoading(true);
+
+    try{
+      const data = await sendApplication(payload);
+      showTicket(data, payload);
+      showToast("success", "Postulación enviada correctamente.");
+
+    } catch(error){
+      console.error("Error al enviar la postulación:", error);
+      showToast("error", error.message || "No pudimos enviar tu postulación. Intenta nuevamente.");
+    } finally {
+      setLoading(false);
+    }
+  });
+
+})();
+</script>
+</body>
+</html>
